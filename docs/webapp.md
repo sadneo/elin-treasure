@@ -1,5 +1,7 @@
 # Web app: technical plan
 
+> **Status: built (2026-12-17).** Everything below was the plan. Where the implementation differs, it's listed under [As built](#as-built) at the end.
+
 ## Requirements
 
 - A static site with **no backend**. Screenshots never leave the browser, and nothing loads from the network after the first page load.
@@ -125,5 +127,21 @@ A Node script generates the small assets (mask, tiles, terrain) once. Downsample
 ## Open questions for the user
 
 - **Hosting:** GitHub Pages (decided; see `optimization.md`).
-- **Framework:** stay with plain TS, or use React or Svelte if you plan to extend the UI a lot? Default: plain TS.
+- **Framework:** plain TS (decided).
 - **Travel rules:** does Elin allow diagonal movement on the world map, and do roads make travel faster? This only matters for route quality. The defaults are guesses that are easy to change.
+
+## As built
+
+| Area | Plan | What was built, and why |
+|---|---|---|
+| Terrain labels | Hand-label the 117 tile classes | Rules on each tile's pixel colors (`src/core/terrain.ts`): water, coast, snow, gray and brown mountain, road, forest, sand, plains, plus a bridge pass (a tile with water on two opposite sides). Labeling by hand wasn't needed, and `out/terrain-overlay.png` shows the result for checking |
+| Leg search | A* between pairs | **Dijkstra from each point** to all tiles: one pass per point gives every distance. 14k tiles take a few ms |
+| Assets | Generated, worker computes downsampled copies | As planned. `public/world.webp` (361 KB), `mask.png` and `terrain.json` are committed, so CI doesn't need ImageMagick to build. The worker builds the 16, 8 and 2 px reference levels once, in about 130 ms |
+| Matching levels | 16 px coarse, refine 8 → 2 px | As planned. The 30 most distinct peaks are refined. About 95 ms per map |
+| Circle | Found per map | It's always at the center (about 286.5, 181). It's still detected per map, using the densest window of red pixels |
+| Validity mask | Wear mask minus circle and close button | Also minus the **30 px edge band** (dark border shading) and any pixel that looks like parchment in that particular screenshot |
+| CSP | `connect-src 'none'` | `connect-src 'self'`: the worker has to fetch its own assets. Nothing can reach another origin. It's added in the build only, because Vite's dev server needs inline code and websockets |
+| Offline | Later | `public/sw.js`: the page loads network-first, and everything else is served from cache while it refreshes in the background. Registered in production only |
+| Persistence | localStorage | As planned: map thumbnails (WebP data URLs), the chosen candidates, the start position and settings |
+| Tests | Vitest + synthetic | Vitest (path, parchment, matching regression); `scripts/eval-synthetic.ts`; and `scripts/e2e.ts` (puppeteer-core with system Chromium: uploads, results, route, no outside requests, no console errors) |
+| Deploy | GitHub Pages | `.github/workflows/pages.yml`: test → build → deploy on pushes to `main`. CI installs ImageMagick 6 and downloads the reference PNG, so the matching tests run |

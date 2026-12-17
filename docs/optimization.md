@@ -55,6 +55,12 @@ The app's own code is small, about 20–30 KB. What actually sets the speed is t
 - **Fail CI if matching takes longer than 1.5 s in Node.** The target is under 100 ms once options 1 and 3 are done.
 - Lighthouse on the deployed GitHub Pages site. Aim for a performance score of 95 or more.
 
+## Measured (2026-12-17, as built)
+
+- **Matching: about 95 ms per map** in Node, so the under-100 ms target is met. Options 1 (16 px coarse pass), 3 (reference levels precomputed once in the worker, about 130 ms) and 5 (typed arrays, no allocation in the inner loop) are done. FFT (4) wasn't needed.
+- **Download:** `world.webp` 361 KB, plus about 25 KB of JS and 7 KB of CSS before compression. Ready about 1.1 s after a cold start in headless Chromium on localhost.
+- **Route** for 4 stops: about 20 ms in the worker.
+
 ## Order of work
 
 Build the prototype with the simple matcher first. Then add, in this order: coarse-to-fine search (1) → skipping impossible positions (2) → precomputed statistics (3) → WebP map and service worker. Add FFT (4) only if the synthetic tests show coarse-to-fine loses accuracy.
