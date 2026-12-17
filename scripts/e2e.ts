@@ -1,5 +1,6 @@
 // End-to-end smoke test against the production build in headless Chromium.
 //   npm run build && node scripts/e2e.ts [--shot out/e2e.png]
+//   E2E_URL=https://sadneo.github.io/elin-treasure/ node scripts/e2e.ts   (test a deployed site)
 // Serves dist/ with `vite preview`, uploads screenshots, sets a start tile, waits for the route,
 // checks results against test-maps/answers.json and that no request leaves the origin.
 import { execFileSync, spawn } from 'node:child_process';
@@ -12,8 +13,10 @@ const chrome = process.env.CHROME ?? execFileSync('sh', ['-c', 'command -v chrom
 const answers = JSON.parse(readFileSync('test-maps/answers.json', 'utf8')).maps as Record<string, { tile: [number, number] }>;
 const files = ['1797529117.png', '1797529100.png', '1797529087.png', '1797529022.png'];
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
-await new Promise<void>((res, rej) => {
+const URL_ = process.env.E2E_URL ?? `http://localhost:${PORT}/`;
+const origin = new URL(URL_).origin;
+const server = process.env.E2E_URL ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+if (server) await new Promise<void>((res, rej) => {
   server.stdout.on('data', (d: Buffer) => d.toString().includes(String(PORT)) && res());
   server.on('exit', c => rej(new Error(`preview exited ${c}`)));
 });
@@ -25,13 +28,13 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1400, height: 900 });
   const external: string[] = [];
-  page.on('request', r => { if (!r.url().startsWith(`http://localhost:${PORT}`) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url()); });
+  page.on('request', r => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url()); });
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
 
   const t0 = Date.now();
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle0' });
+  await page.goto(URL_, { waitUntil: 'networkidle0' });
   await page.waitForFunction(() => document.querySelector('#status')?.textContent === '', { timeout: 15000 });
   console.log(`ready in ${Date.now() - t0} ms`);
 
@@ -64,7 +67,7 @@ try {
   if (errors.length) fail(`page errors: ${errors.join(' | ')}`);
 } finally {
   await browser.close();
-  server.kill();
+  server?.kill();
 }
 if (failed) process.exit(1);
 console.log('e2e passed');
