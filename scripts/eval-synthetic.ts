@@ -7,13 +7,13 @@ import { buildReference, TILE } from '../src/core/match.ts';
 import { PARCH_H, PARCH_W, SCALE } from '../src/core/parchment.ts';
 import { analyze } from '../src/core/pipeline.ts';
 import { classifyTiles, PLAYABLE, TERRAIN } from '../src/core/terrain.ts';
-import { loadImage, loadMask } from './node-image.ts';
+import { loadImage, loadMask, worldPath } from './node-image.ts';
 
 const N = Number(process.argv[2] ?? 300);
 let seed = Number(process.argv[3] ?? 1);
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-const world = loadImage('assets/Elin_Global_Map.png');
+const world = loadImage(worldPath() ?? 'assets/Elin_Global_Map.png');
 const ref = buildReference(world);
 const terrain = classifyTiles(world);
 const { mask } = loadMask('public/mask.png');

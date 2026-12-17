@@ -5,9 +5,9 @@ import { crop, resize } from '../src/core/image.ts';
 import { buildReference } from '../src/core/match.ts';
 import { PARCH_H, PARCH_W, SCALE } from '../src/core/parchment.ts';
 import { analyze } from '../src/core/pipeline.ts';
-import { loadImage, loadMask, savePNG } from './node-image.ts';
+import { loadImage, loadMask, savePNG, worldPath } from './node-image.ts';
 
-const world = loadImage('assets/Elin_Global_Map.png');
+const world = loadImage(worldPath() ?? 'assets/Elin_Global_Map.png');
 const ref = buildReference(world);
 const { mask } = loadMask('public/mask.png');
 const files = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync('test-maps').filter(f => f.endsWith('.png')).map(f => `test-maps/${f}`);

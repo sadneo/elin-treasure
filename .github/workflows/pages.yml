@@ -22,11 +22,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Install ImageMagick (used by the Node test tooling)
+      - name: Install ImageMagick (Node test tooling decodes PNG/WebP with it)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
       - run: npm ci
-      - name: Fetch the reference map (for the matching regression tests)
-        run: curl -fsSL --retry 3 --create-dirs -o assets/Elin_Global_Map.png https://ylvapedia.wiki/images/f/fb/Elin_Global_Map.png
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

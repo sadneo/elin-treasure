@@ -1,5 +1,6 @@
 // Node-only image IO via ImageMagick (dev/test tooling; the browser uses canvas instead).
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fromRGBA, type RGB } from '../src/core/image.ts';
 
 // ImageMagick 7 ships `magick`; IM6 (e.g. Ubuntu CI runners) only has `convert`/`identify`.
@@ -31,4 +32,10 @@ export function saveMask(path: string, w: number, h: number, mask: Uint8Array): 
   convert(['-size', `${w}x${h}`, '-depth', '8', 'gray:-', '-type', 'Bilevel', path], {
     input: Buffer.from(mask.map(v => (v ? 255 : 0))),
   });
+}
+
+/** The reference map: the source PNG if downloaded, else the committed lossless WebP (pixel-identical). */
+export const WORLD_PATHS = ['assets/Elin_Global_Map.png', 'public/world.webp'];
+export function worldPath(): string | null {
+  return WORLD_PATHS.find(p => existsSync(p)) ?? null;
 }

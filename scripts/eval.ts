@@ -2,9 +2,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { buildReference } from '../src/core/match.ts';
 import { analyze } from '../src/core/pipeline.ts';
-import { loadImage, loadMask } from './node-image.ts';
+import { loadImage, loadMask, worldPath } from './node-image.ts';
 
-const world = loadImage('assets/Elin_Global_Map.png');
+const world = loadImage(worldPath() ?? 'assets/Elin_Global_Map.png');
 let t = performance.now();
 const ref = buildReference(world);
 console.log(`reference built in ${(performance.now() - t).toFixed(0)} ms`);
