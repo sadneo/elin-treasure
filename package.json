@@ -1,0 +1,29 @@
+{
+  "name": "elin-treasure",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Offline Elin treasure map finder: paste screenshots, get locations and the best route.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "assets": "node scripts/build-assets.ts",
+    "eval": "node scripts/eval.ts",
+    "eval:synthetic": "node scripts/eval-synthetic.ts",
+    "e2e": "node scripts/e2e.ts",
+    "viz": "node scripts/viz-match.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
