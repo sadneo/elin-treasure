@@ -1,0 +1,82 @@
+{
+  "note": "Treasure tiles (col,row) on the 24px grid of Elin_Global_Map.png. status: 'visual' = verified by side-by-side overlay (scripts/viz-match.ts), 'ingame' = dug up in game. 1797529047.png is omitted: too few features to verify (the app reports it as low confidence).",
+  "maps": {
+    "1797529022.png": {
+      "tile": [
+        118,
+        50
+      ],
+      "status": "visual"
+    },
+    "1797529056.png": {
+      "tile": [
+        117,
+        51
+      ],
+      "status": "visual"
+    },
+    "1797529065.png": {
+      "tile": [
+        80,
+        47
+      ],
+      "status": "visual"
+    },
+    "1797529073.png": {
+      "tile": [
+        102,
+        40
+      ],
+      "status": "visual"
+    },
+    "1797529080.png": {
+      "tile": [
+        98,
+        34
+      ],
+      "status": "visual"
+    },
+    "1797529087.png": {
+      "tile": [
+        29,
+        81
+      ],
+      "status": "visual"
+    },
+    "1797529094.png": {
+      "tile": [
+        95,
+        77
+      ],
+      "status": "visual"
+    },
+    "1797529100.png": {
+      "tile": [
+        68,
+        24
+      ],
+      "status": "visual"
+    },
+    "1797529107.png": {
+      "tile": [
+        101,
+        85
+      ],
+      "status": "visual"
+    },
+    "1797529117.png": {
+      "tile": [
+        94,
+        88
+      ],
+      "status": "visual"
+    },
+    "1797529123.png": {
+      "tile": [
+        101,
+        86
+      ],
+      "status": "visual"
+    }
+  }
+}
